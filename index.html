@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Brandy is a small social canvas studio: pick a format, palette and typefaces, lay out text and images on a grid, then export a PNG."
+    />
+    <meta name="theme-color" content="#fafafa" />
+    <title>Brandy — Social canvas studio</title>
+    <link rel="icon" id="app-favicon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply the saved (or system) interface theme before first paint.
+      (function () {
+        try {
+          var saved = localStorage.getItem('brandy.theme') || localStorage.getItem('framely.theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
