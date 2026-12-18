@@ -6,6 +6,8 @@ Use this repo as the starting point for a client. Clone it, deploy it to your ow
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/fo-rk/brandy)
 
+The button needs a **GitHub or GitLab account connected to Cloudflare**. Cloudflare copies this repo into that account and builds it there with Workers Builds. If you do not want to connect another account, skip the button and use the agent/CLI route below — it only needs a Cloudflare account.
+
 ## Deploy it
 
 You need:
@@ -13,16 +15,13 @@ You need:
 - A Cloudflare account
 - Node.js 20.19+ or 22.12+ (built on Node 24)
 - A terminal, and either a logged-in `cf` CLI or an agent that can run one
+- For the Deploy to Cloudflare button only: a GitHub or GitLab account connected to Cloudflare
 
 There are two ways to deploy. Both create a Worker and an R2 bucket in your Cloudflare account. You do not need to create the bucket yourself.
 
-### Option 1: Click the button
+### Option 1: Ask an agent (or use the cf CLI)
 
-Click **Deploy to Cloudflare** above. Sign in to Cloudflare, choose the GitHub account Cloudflare should copy the repo into, give the Worker a name, and deploy.
-
-Cloudflare builds and deploys it with `npx cf build` and `npx cf deploy --prebuilt`. When it finishes, it gives you a `*.workers.dev` link. The Deploy button only works while this repo is public.
-
-### Option 2: Ask an agent to deploy it
+This deploys straight from your computer to Cloudflare. It does not need a GitHub or GitLab account; `git clone` works on this public repo without signing in.
 
 Paste this to your agent:
 
@@ -50,6 +49,12 @@ npm run deploy         # this runs: cf deploy
 ```
 
 `cf deploy` uploads the Worker and the static app, and creates the R2 bucket for the image library and studio data in the account you are logged in to.
+
+### Option 2: Click the Deploy to Cloudflare button
+
+Click **Deploy to Cloudflare** at the top of this page. Sign in to Cloudflare, connect GitHub or GitLab if you have not already, choose the account Cloudflare should copy the repo into, give the Worker a name, and deploy.
+
+Cloudflare builds and deploys it with `npx cf build` and `npx cf deploy --prebuilt`. When it finishes, it gives you a `*.workers.dev` link. The button only works while this repo is public, and it does need that GitHub or GitLab connection because Workers Builds deploys from a git repo.
 
 ### Using one Cloudflare account for several clients
 
@@ -171,6 +176,7 @@ Built with Vite, React 19, TypeScript, the Canvas 2D API, Fontsource, [`cf`](htt
 - **`cf` is not logged in:** run `cf auth login`, or set `CLOUDFLARE_API_TOKEN`.
 - **Wrong Cloudflare account:** run `cf whoami`; log in to the right account or set `CLOUDFLARE_ACCOUNT_ID` for the deploy.
 - **Worker name already taken in your account:** change `worker.name` in `cloudflare.config.ts` to another name and deploy again.
+- **Deploy button asks for GitHub or GitLab:** that is how the button works — it copies the repo into a git account and builds it with Workers Builds. Use the agent/CLI route if you only have a Cloudflare account.
 - **Deploy button says the repo is not accessible:** the repo needs to be public for the button to work.
 - **A custom font does not show in a preview:** it streams from the Fontsource CDN; check the browser can reach `cdn.jsdelivr.net`.
 - **Uploads fail in local development:** make sure you opened the app through `npm run dev` (not a static file server), so the Worker and local R2 simulation are running.
