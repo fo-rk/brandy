@@ -4,57 +4,48 @@ Brandy is a small social canvas studio. Pick a format and palette, add text and 
 
 Use this repo as the starting point for a client. Clone it, deploy it to your own Cloudflare account, then set it up for the client at `/edit` and `/config`.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/fo-rk/brandy)
-
-The button needs a **GitHub or GitLab account connected to Cloudflare**. Cloudflare copies this repo into that account and builds it there with Workers Builds. If you do not want to connect another account, skip the button and use the agent/CLI route below — it only needs a Cloudflare account.
-
 ## Deploy it
 
 You need:
 
 - A Cloudflare account
-- Node.js 20.19+ or 22.12+ (built on Node 24)
-- A terminal, and either a logged-in `cf` CLI or an agent that can run one
-- For the Deploy to Cloudflare button only: a GitHub or GitLab account connected to Cloudflare
+- Node.js 20.19+ or 22.12+ and git
+- A terminal, or an agent that can run one
 
-There are two ways to deploy. Both create a Worker and an R2 bucket in your Cloudflare account. You do not need to create the bucket yourself.
+### Ask an agent
 
-### Option 1: Ask an agent (or use the cf CLI)
-
-This deploys straight from your computer to Cloudflare. It does not need a GitHub or GitLab account; `git clone` works on this public repo without signing in.
-
-Paste this to your agent:
+Paste this:
 
 ```text
-Clone https://github.com/fo-rk/brandy into a new folder for this client and deploy it to my Cloudflare account with cf.
+Clone https://github.com/fo-rk/brandy into a new folder and deploy it to my Cloudflare account with cf.
 
-1. Check `node --version` is 20.19+ or 22.12+. Run `npm install` and `npm run build`.
-2. Check `cf auth login` has been run (or `CLOUDFLARE_API_TOKEN` is set) and run `cf whoami`. If I have more than one Cloudflare account, ask me which one to use.
-3. Change `worker.name` in `cloudflare.config.ts` from `brandy` to `brandy-<client>` so it does not clash with other clients.
-4. Run `npx cf deploy --dry-run` to check the build.
-5. Run `npm run deploy` and give me the `*.workers.dev` URL it prints. Open it to check it loads.
+Install Node and git first if I don't have them. Then in the project folder:
+1. Run `npm install`.
+2. Run `npx cf auth login` and open the browser link for me to sign in.
+3. Run `npx cf whoami`. If I have more than one Cloudflare account, ask which one to use.
+4. If this is for a client, change `worker.name` in `cloudflare.config.ts` from `brandy` to `brandy-<client>`.
+5. Run `npx cf deploy --dry-run`, then `npm run deploy`.
+6. Give me the `*.workers.dev` URL it prints and check that it loads.
 ```
 
-Prefer doing it yourself in the terminal? Same steps:
+### Or do it yourself
 
 ```bash
 git clone https://github.com/fo-rk/brandy.git brandy-client
 cd brandy-client
 npm install
-npm run build
-
-cf auth login          # first time only
-npx cf deploy --dry-run
-npm run deploy         # this runs: cf deploy
+npx cf auth login        # opens the browser; first time only
+npm run deploy           # runs: cf deploy
 ```
 
-`cf deploy` uploads the Worker and the static app, and creates the R2 bucket for the image library and studio data in the account you are logged in to.
+That is the whole setup. `npx cf` uses the version already in the project, so there is nothing to install globally. `cf deploy` builds the app, uploads the Worker and static files, and creates the R2 bucket in the account you are logged in to. It prints a `https://<worker>.<subdomain>.workers.dev` link when it finishes. Run `npx cf deploy --dry-run` first if you want to check the build without uploading.
 
-### Option 2: Click the Deploy to Cloudflare button
+### Cost and card
 
-Click **Deploy to Cloudflare** at the top of this page. Sign in to Cloudflare, connect GitHub or GitLab if you have not already, choose the account Cloudflare should copy the repo into, give the Worker a name, and deploy.
-
-Cloudflare builds and deploys it with `npx cf build` and `npx cf deploy --prebuilt`. When it finishes, it gives you a `*.workers.dev` link. The button only works while this repo is public, and it does need that GitHub or GitLab connection because Workers Builds deploys from a git repo.
+- Workers and static files are on the Workers Free plan. That part is free and needs no card.
+- Brandy also uses R2 for images, templates and studio settings. R2 has a free tier (10 GB storage, 1 million writes and 10 million reads a month), but **Cloudflare requires a card or PayPal on the account to turn R2 on**. You stay at $0 while you are inside the free tier; anything above it is billed.
+- If the first deploy stops because R2 is not enabled, open the Cloudflare dashboard, go to **Storage & databases → R2 → Overview**, complete the checkout, then run `npm run deploy` again.
+- If you cannot add a payment method, this repo as-is will not deploy, because the image library, templates and studio settings need R2.
 
 ### Using one Cloudflare account for several clients
 
@@ -72,7 +63,7 @@ name: 'brandy-acme',
 
 The Worker name becomes part of the URL, usually `brandy-acme.<your-subdomain>.workers.dev`. If you want a custom domain, add it to the Worker in the Cloudflare dashboard after the first deploy.
 
-If you use several Cloudflare accounts, select the right one with `cf auth login` or set `CLOUDFLARE_ACCOUNT_ID` for that deploy. This repo does not have an account ID or a bucket name hard-coded, so it works in whichever account you choose.
+If you use several Cloudflare accounts, select the right one with `npx cf auth login` or set `CLOUDFLARE_ACCOUNT_ID` for that deploy. This repo does not have an account ID or a bucket name hard-coded, so it works in whichever account you choose.
 
 ## Set it up for the client
 
@@ -173,11 +164,10 @@ Built with Vite, React 19, TypeScript, the Canvas 2D API, Fontsource, [`cf`](htt
 
 ## If something goes wrong
 
-- **`cf` is not logged in:** run `cf auth login`, or set `CLOUDFLARE_API_TOKEN`.
-- **Wrong Cloudflare account:** run `cf whoami`; log in to the right account or set `CLOUDFLARE_ACCOUNT_ID` for the deploy.
+- **`cf` is not logged in:** run `npx cf auth login`, or set `CLOUDFLARE_API_TOKEN`.
+- **Wrong Cloudflare account:** run `npx cf whoami`; log in to the right account or set `CLOUDFLARE_ACCOUNT_ID` for the deploy.
+- **Deploy stops on R2:** enable R2 in the Cloudflare dashboard (it needs a card or PayPal), then run `npm run deploy` again.
 - **Worker name already taken in your account:** change `worker.name` in `cloudflare.config.ts` to another name and deploy again.
-- **Deploy button asks for GitHub or GitLab:** that is how the button works — it copies the repo into a git account and builds it with Workers Builds. Use the agent/CLI route if you only have a Cloudflare account.
-- **Deploy button says the repo is not accessible:** the repo needs to be public for the button to work.
 - **A custom font does not show in a preview:** it streams from the Fontsource CDN; check the browser can reach `cdn.jsdelivr.net`.
 - **Uploads fail in local development:** make sure you opened the app through `npm run dev` (not a static file server), so the Worker and local R2 simulation are running.
 
